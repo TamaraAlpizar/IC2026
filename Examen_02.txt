@@ -1,0 +1,205 @@
+=================================================================================
+University.: Universidad Técnica Nacional
+Campus.....: Pacífico (JRMP)
+Career.....: Ingeniería en Tecnologías de Información
+Period.....: 1C-2026
+Course.....: ITI-721 - Desarrollo de Aplicaciones para Dispositivos Móviles II
+Document...: Examen_02.txt
+Goals......: Fundamentals of Flutter (First impretions)
+Professor..: Jorge Ruiz (york)
+Student....:
+=================================================================================
+
+Step 01 - Create the final test
+
+	flutter create examen_02
+
+	cd examen_02
+
+	- Install the game library
+	
+		flutter pub add flame flame_audio
+		
+	- Open the new project with your favorite IDE
+
+
+Step 02 - Add assets to the new project
+
+	- Download assets.zip from Campus Virtual
+	
+	- Unzip the content into the <root_project>
+	
+	- Open <root_project>\pubspec.yaml and activate the assets section:
+	
+		  assets:
+			- assets/images/triangle.png
+			- assets/images/square.png
+			- assets/audio/ball.wav
+			- assets/audio/explosion.wav
+			
+	- Save changes
+	
+	
+Step 03 - Change the main application
+
+	- Open <root_project>\lib\main.dart
+	
+	- Delete all code and writes the next code:
+	
+		import 'package:flame/collisions.dart';
+		import 'package:flame/events.dart';
+		import 'package:flame/flame.dart';
+		import 'package:flame/game.dart';
+		import 'package:flame/components.dart';
+		import 'package:flutter/material.dart';
+		import 'package:flutter/services.dart';
+		import 'package:flame_audio/flame_audio.dart';
+
+		void main() async {
+		  WidgetsFlutterBinding.ensureInitialized();
+		  await Flame.device.setPortrait();
+		  final shapeGame = GameTemplate();
+		  runApp(GameWidget(game: shapeGame));
+		}
+
+		class GameTemplate extends FlameGame
+			with HasKeyboardHandlerComponents, HasCollisionDetection {
+		  late Ship shipPlayer;
+		  late Square squareEnemy;
+
+		  @override
+		  Future<void> onLoad() async {
+			super.onLoad();
+			add(HeaderTitle());
+			add(shipPlayer = Ship(await loadSprite('triangle.png')));
+			add(squareEnemy = Square(await loadSprite('square.png')));
+
+			// Load and cache the audio
+			await FlameAudio.audioCache.load('ball.wav');
+			await FlameAudio.audioCache.load('explosion.wav');
+		  }
+		}
+
+		// Add a ship to the game, using triangle.png
+		class Ship extends SpriteComponent
+			with HasGameReference<GameTemplate>, CollisionCallbacks {
+
+		  final spriteVelocity  = 500;
+		  double screenPosition = 0.0;
+		  bool leftPressed      = false;
+		  bool rightPressed     = false;
+		  bool isCollision      = false;
+
+		  Ship(Sprite sprite) {
+			debugMode = true;
+			this.sprite = sprite;
+			size = Vector2(50.0, 50.0);
+			anchor = Anchor.center;
+			position = Vector2(200.0, 200.0);
+			add(RectangleHitbox());
+			add(KeyboardListenerComponent(
+			  // keyUp: {
+			  // },
+			  keyDown: {
+				LogicalKeyboardKey.keyA: (keysPressed) { return leftPressed  = true; },
+				LogicalKeyboardKey.keyD: (keysPressed) { return rightPressed = true; },
+			  },
+			),
+			);
+		  }
+
+		  @override
+		  void update(double dt) {
+			super.update(dt);
+
+			if (leftPressed == true){
+			  screenPosition = position.x - spriteVelocity * dt ;
+			  if (screenPosition > 0 + width/2){
+				position.x = screenPosition;
+				FlameAudio.play('ball.wav');
+			  }
+			  leftPressed = false;
+			}
+			if (rightPressed == true){
+			  screenPosition = position.x + spriteVelocity * dt;
+			  if (screenPosition < game.size.x - width/2) {
+				position.x = screenPosition;
+				FlameAudio.play('ball.wav');
+			  }
+			  rightPressed = false;
+			}
+		  }
+		}
+
+
+		class Square extends SpriteComponent
+			with HasGameReference<GameTemplate>, CollisionCallbacks {
+
+		  final spriteVelocity  = 100;
+		  double screenPosition = 0.0;
+		  bool isCollision      = false;
+
+		  Square(Sprite sprite) {
+			debugMode = true;
+			this.sprite = sprite;
+			size = Vector2(50.0, 50.0);
+			position = Vector2(100.0, 100.0);
+			add(RectangleHitbox());
+		  }
+
+		  @override
+		  void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
+			super.onCollision(intersectionPoints, other);
+			isCollision = true;
+		  }
+
+		  @override
+		  void update(double dt) {
+			super.update(dt);
+
+			// Fall down the screen
+			screenPosition = position.y + spriteVelocity * dt ;
+			if (screenPosition < game.size.y - height/2){
+			  position.y = screenPosition;
+			} else {
+			  position.y = 0.0;
+			}
+
+			if (isCollision){
+			  //print('Collision!');
+			  FlameAudio.play('explosion.wav');
+			  isCollision = false;
+			}
+		  }
+		}
+
+		class HeaderTitle extends TextBoxComponent {
+
+		  final double xHeaderPosition = 100.0;
+		  final double yHeaderPosition = 20.0;
+
+		  final textPaint = TextPaint(
+			  style: const TextStyle(
+				  color: Colors.white,
+				  fontSize: 22.0,
+				  fontFamily: 'Awesome Font'));
+
+		  HeaderTitle(){
+			position = Vector2(xHeaderPosition, yHeaderPosition);
+		  }
+
+
+		  @override
+		  void render(Canvas canvas) {
+			textPaint.render(canvas, "Super Square Attack", position);
+		  }
+		}
+
+	- Save changes
+	
+	
+Step 05 - Run application (first time)
+	
+	- Open the new terminal	and executes:	
+		
+		flutter run	

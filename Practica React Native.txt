@@ -1,0 +1,6 @@
+Tamara Alpizar Jimenez
+Problema #1 Signos del Zodiaco
+Link:https://github.com/MovilesII-IC2026/Signos-del-Zodiaco.git
+
+Problema #2 Cursos de Matricula 
+Link:https://github.com/MovilesII-IC2026/Matricula-Universitaria.git
